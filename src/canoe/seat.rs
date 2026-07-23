@@ -63,9 +63,6 @@ pub struct Seat {
     /// Mouse button pressed for menu activation
     pub menu_click_button: Option<u32>,
 
-    /// Last close-button click for double-click detection
-    pub last_close_click: Option<(WindowId, Instant)>,
-
     /// Last desktop icon click for double-click detection
     pub last_icon_click: Option<(WindowId, Instant)>,
 
@@ -103,7 +100,6 @@ impl Seat {
             pointer_target: PointerTarget::None,
             window_below_pointer: None,
             menu_click_button: None,
-            last_close_click: None,
             last_icon_click: None,
             unhandled_actions: VecDeque::new(),
             xkb_bindings: Vec::new(),

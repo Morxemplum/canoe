@@ -3030,33 +3030,16 @@ impl Dispatch<wl_pointer::WlPointer, canoe::SeatId> for AppState {
 
                                     match action {
                                         Some(canoe::titlebar::TitlebarButton::Close) => {
-                                            let now = Instant::now();
-                                            let should_close = {
-                                                let mut seat_ref = seat.borrow_mut();
-                                                let is_double = seat_ref
-                                                    .last_close_click
-                                                    .map(|(last_window, when)| {
-                                                        last_window == window_id
-                                                            && now.duration_since(when)
-                                                                <= CLOSE_DOUBLE_CLICK
-                                                    })
-                                                    .unwrap_or(false);
-                                                seat_ref.last_close_click = Some((window_id, now));
-                                                is_double
-                                            };
-                                            if should_close {
-                                                if let Some(window) =
-                                                    state.context.borrow().windows.get(&window_id)
-                                                {
-                                                    window
-                                                        .borrow_mut()
-                                                        .queue_event(canoe::WindowEvent::Close);
-                                                    request_manage_dirty(state);
-                                                }
+                                            if let Some(window) =
+                                                state.context.borrow().windows.get(&window_id)
+                                            {
+                                                window
+                                                    .borrow_mut()
+                                                    .queue_event(canoe::WindowEvent::Close);
+                                                request_manage_dirty(state);
                                             }
                                         }
                                         Some(canoe::titlebar::TitlebarButton::Hide) => {
-                                            seat.borrow_mut().last_close_click = None;
                                             if let Some(window) =
                                                 state.context.borrow().windows.get(&window_id)
                                             {
@@ -3067,7 +3050,6 @@ impl Dispatch<wl_pointer::WlPointer, canoe::SeatId> for AppState {
                                             }
                                         }
                                         Some(canoe::titlebar::TitlebarButton::Maximize) => {
-                                            seat.borrow_mut().last_close_click = None;
                                             if let Some(window) =
                                                 state.context.borrow().windows.get(&window_id)
                                             {
@@ -3083,9 +3065,7 @@ impl Dispatch<wl_pointer::WlPointer, canoe::SeatId> for AppState {
                                                 request_manage_dirty(state);
                                             }
                                         }
-                                        None => {
-                                            seat.borrow_mut().last_close_click = None;
-                                        }
+                                        None => {}
                                     }
                                 }
                                 return;
